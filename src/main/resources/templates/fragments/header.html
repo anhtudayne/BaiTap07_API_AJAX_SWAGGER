@@ -1,0 +1,10 @@
+<div th:fragment="header" xmlns:th="http://www.thymeleaf.org">
+    <header class="site-header">
+        <div class="header-inner">
+            <img th:src="@{/images/anh_ca_nhan.jpg(__v=${#dates.createNow().time})}" alt="Header" class="header-image" />
+            <h1>Clothing Shop Admin</h1>
+        </div>
+    </header>
+</div>
+
+
