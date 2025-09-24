@@ -1,0 +1,54 @@
+
+# Test Category API Endpoints
+
+### 1. Get all categories with pagination
+GET http://localhost:8080/api/categories
+Accept: application/json
+
+### 2. Get all categories with search keyword
+GET http://localhost:8080/api/categories?q=test&page=0&size=5
+Accept: application/json
+
+### 3. Get all categories without pagination
+GET http://localhost:8080/api/categories/all
+Accept: application/json
+
+### 4. Get category by ID (replace {id} with actual ID)
+GET http://localhost:8080/api/categories/1
+Accept: application/json
+
+### 5. Create new category
+POST http://localhost:8080/api/categories
+Content-Type: application/json
+
+{
+  "name": "Test Category",
+  "description": "This is a test category",
+  "status": "ACTIVE",
+  "imageUrl": "https://example.com/image.jpg"
+}
+
+### 6. Update category (replace {id} with actual ID)
+PUT http://localhost:8080/api/categories/1
+Content-Type: application/json
+
+{
+  "name": "Updated Category",
+  "description": "This is an updated category",
+  "status": "INACTIVE",
+  "imageUrl": "https://example.com/updated-image.jpg"
+}
+
+### 7. Delete category (replace {id} with actual ID)
+DELETE http://localhost:8080/api/categories/1
+Accept: application/json
+
+### 8. Test validation error - Create category with invalid data
+POST http://localhost:8080/api/categories
+Content-Type: application/json
+
+{
+  "name": "",
+  "description": "This description is way too long and should trigger a validation error because it exceeds the maximum allowed length of 255 characters. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+  "status": "ACTIVE"
+}

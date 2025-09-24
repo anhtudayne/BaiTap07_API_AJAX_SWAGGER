@@ -1,5 +1,6 @@
 package org.example.thymeleaf_category.entity;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -76,6 +77,7 @@ public class Category {
     private String imageUrl;
 
     @Column(name = "created_at")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
 
     public Integer getId() {
@@ -136,5 +138,3 @@ public class Category {
         }
     }
 }
-
-

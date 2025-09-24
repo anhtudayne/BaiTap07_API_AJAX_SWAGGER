@@ -14,10 +14,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
+    
 import jakarta.validation.Valid;
-import java.time.LocalDateTime;
 
 @Controller
 @RequestMapping("/categories")
@@ -34,7 +32,8 @@ public class CategoryController {
             @RequestParam(value = "q", required = false) String keyword,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "5") int size,
-            Model model) {
+            Model model
+    ) {
         Pageable pageable = PageRequest.of(page, size);
         Page<Category> categoryPage = categoryService.search(keyword, pageable);
         model.addAttribute("page", categoryPage);
@@ -46,29 +45,17 @@ public class CategoryController {
     public String createForm(Model model) {
         Category category = new Category();
         category.setStatus(Category.Status.ACTIVE);
-        category.setCreatedAt(LocalDateTime.now());
         model.addAttribute("category", category);
         return "categories/form";
     }
 
     @PostMapping("/save")
-    public String save(@Valid @ModelAttribute("category") Category category,
-            BindingResult bindingResult,
-            Model model,
-            RedirectAttributes redirectAttributes) {
+    public String save(@Valid @ModelAttribute("category") Category category, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
             return "categories/form";
         }
-
         try {
-            // Đảm bảo CreatedAt được thiết lập nếu là bản ghi mới
-            if (category.getId() == null && category.getCreatedAt() == null) {
-                category.setCreatedAt(LocalDateTime.now());
-            }
-
             categoryService.save(category);
-            redirectAttributes.addFlashAttribute("success",
-                    category.getId() == null ? "Thêm danh mục thành công!" : "Cập nhật danh mục thành công!");
         } catch (Exception e) {
             model.addAttribute("error", "Không thể lưu danh mục: " + e.getMessage());
             return "categories/form";
@@ -78,29 +65,21 @@ public class CategoryController {
 
     @GetMapping("/edit/{id}")
     public String edit(@PathVariable Integer id, Model model) {
-        try {
-            Category category = categoryService.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục với ID: " + id));
-            model.addAttribute("category", category);
-            return "categories/form";
-        } catch (Exception e) {
-            model.addAttribute("error", "Lỗi khi tìm danh mục: " + e.getMessage());
-            return list(null, 0, 5, model);
-        }
+        Category category = categoryService.findById(id).orElseThrow(() -> new IllegalArgumentException("Category not found"));
+        model.addAttribute("category", category);
+        return "categories/form";
     }
 
     @GetMapping("/delete/{id}")
-    public String delete(@PathVariable Integer id, Model model, RedirectAttributes redirectAttributes) {
+    public String delete(@PathVariable Integer id, Model model) {
         try {
-            // Kiểm tra xem danh mục có tồn tại không
-            categoryService.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục với ID: " + id));
-
             categoryService.deleteById(id);
-            redirectAttributes.addFlashAttribute("success", "Đã xóa danh mục thành công!");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Không thể xóa danh mục: " + e.getMessage());
+            model.addAttribute("error", "Không thể xoá danh mục: " + e.getMessage());
+            return list(null, 0, 5, model);
         }
         return "redirect:/categories";
     }
 }
+
+
